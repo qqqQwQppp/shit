@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>拉屎大赛</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#30233a;--yellow:#ffda49;--red:#ff603e}
+body{margin:0;color:var(--ink);background-color:#fff3cf;background-image:linear-gradient(#d497501a 1px,transparent 1px),linear-gradient(90deg,#d497501a 1px,transparent 1px);background-size:22px 22px;font:bold 14px/1.4 "Microsoft YaHei",sans-serif}
+main{max-width:490px;margin:auto;padding:12px 13px calc(14px + env(safe-area-inset-bottom));user-select:none}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:7px}
+button,.card,dialog{color:inherit;border:2.5px solid var(--ink);background:#fffdf2;border-radius:15px;box-shadow:0 4px var(--ink)}
+button{cursor:pointer;font:inherit;touch-action:manipulation;min-height:42px;padding:6px 11px;font-weight:900}
+button:active{transform:translateY(3px);box-shadow:0 1px}
+h1{font-size:clamp(26px,8.6vw,39px);margin:0;letter-spacing:-2px;transform:rotate(-4deg) skew(-6deg);font-weight:1000;color:var(--yellow);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:1px 4px var(--ink)}
+header{margin-bottom:13px}header button{padding:4px 10px}header span{flex:1}
+.card{overflow:hidden}.hud{padding:9px 12px;background:white}
+#day{background:var(--ink);color:white;padding:3px 9px;border-radius:8px}
+#value{font-size:18px;color:#d64228}
+.track{background:#ede6e2;border:2px solid;border-radius:20px;height:18px;margin-top:6px;overflow:hidden;position:relative}
+.track:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),#30233a45 calc(20% - 2px) 20%)}
+#fill{height:100%;background:repeating-linear-gradient(-55deg,#fff3 0 7px,transparent 7px 14px),var(--red);border-radius:10px}
+#room{position:relative;overflow:hidden;border-top:2px solid;touch-action:manipulation;cursor:pointer}
+svg{display:block;width:100%}
+#talk{position:absolute;top:10%;right:3%;background:white;border:2px solid;border-radius:18px 18px 18px 2px;transform:rotate(4deg);padding:7px 9px;font-size:clamp(11px,3.2vw,15px)}
+#strip{background:var(--ink);color:white;font-size:13px;padding:6px 12px}
+#speed{color:#ffdd61}
+h2{font-size:18px;margin:13px 0 7px}small{font-size:12px;color:#805c50}
+#menu{display:grid;grid-template-columns:repeat(4,1fr);gap:9px 7px}
+#menu button{position:relative;padding:4px 0;font-size:clamp(12px,3.5vw,15px);box-shadow:0 3px}
+#menu svg{height:clamp(36px,6vh,55px)}
+i{position:absolute;right:-3px;top:-4px;font: bold 12px sans-serif;background:var(--red);color:white;border:1.5px solid var(--ink);border-radius:10px;padding:2px 5px}
+i:empty{display:none}
+#list{font-size:13px;margin:13px 1px 8px}
+.big{width:100%;font-size:20px;background:var(--yellow);min-height:54px}
+#tap{background:var(--red);color:white;font-size:30px;min-height:102px;text-shadow:0 2px var(--ink);margin:14px 0}
+.row button{flex:1;min-height:50px;font-size:17px}
+footer{text-align:center;color:#896b61;font-size:11px;margin-top:15px}
+dialog{width:min(92%,410px);padding:18px;text-align:center;max-height:90dvh}
+dialog::backdrop{background:#281b36aa}
+dialog h2{font-size:24px;margin:0 0 10px}
+#collection{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+#collection div{background:#fff0ce;border-radius:12px;padding:6px;font-size:13px}
+#result svg{height:135px;background:radial-gradient(circle,#ffdf67,transparent 65%)}
+#result strong{font-size:25px;color:#cb4020}
+#toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);width:max-content;max-width:85%;background:#30233aee;color:white;border-radius:12px;padding:10px;pointer-events:none;z-index:5}
+.fx{position:absolute;pointer-events:none;font-size:24px;color:white;text-shadow:1px 2px 2px #30233a;animation:fly .6s forwards}
+@keyframes fly{to{translate:var(--x) -74px;opacity:0}}
+@keyframes shake{from{transform:translate(-2px,1px)}to{transform:translate(2px,-2px)}}
+@media(max-height:700px){main{padding-top:5px}header{margin-bottom:7px}#room>svg{margin:-3% 0}h2{margin-top:8px}#menu svg{height:33px}}
+#tap{min-height:56px;font-size:23px;margin:0 0 10px}
+#strip{font-size:clamp(10px,3vw,13px);padding:6px 8px}
+#list{white-space:nowrap;overflow-x:auto;margin:9px 0 6px}
+#room>svg{margin:0;height:auto;background:#ffdfb0}
+#menu svg{height:clamp(32px,5.6dvh,52px)}
+#menu button{padding:2px 0}
+h2{margin:8px 0 4px}
+footer{margin-top:10px}
+@media(max-height:750px){#room>svg{height:auto}#tap{min-height:46px;font-size:20px}.row button{min-height:42px}header{margin-bottom:7px}main{padding-top:4px}.hud{padding:5px 9px}#menu svg{height:32px}#menu{gap:7px}h2{font-size:16px}small{font-size:11px}}
+</style>
+<main>
+<header><h1>💩 拉屎大赛</h1><span></span><button id="sound">有声</button><button id="book">🏆 图鉴</button></header>
+<section class="card">
+<div class="hud"><div class="row"><b id="day"></b><b>忍耐值　<span id="value"></span> / 100</b><span id="mood"></span></div><div class="track"><div id="fill"></div></div></div>
+<div id="room">
+<svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 257" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#71cbff"/><stop offset="1" stop-color="#e9ffff"/></linearGradient>
+<pattern id="floor" width="83" height="19" patternUnits="userSpaceOnUse"><rect width="83" height="19" fill="#efb080" stroke="#d18d68"/><path d="M12 6h32m12 6h17" stroke="#ffd39a"/></pattern>
+</defs>
+<rect width="400" height="257" fill="#ffdfb0"/>
+<path fill="#ffecc9" d="M0 0H300L80 195H0"/>
+<path fill="url(#floor)" d="M0 191H400V260H0z"/>
+<g stroke="#614250" stroke-width="2.3" stroke-linejoin="round">
+<path fill="#c08264" d="M0 184H400V193H0z"/>
+<rect x="13" y="9" width="144" height="110" fill="white"/>
+<rect x="19" y="15" width="132" height="98" fill="url(#sky)"/>
+<path fill="white" stroke="none" d="M25 59q1-12 17-11a19 19 0 0 1 37 1q15-2 19 10zM104 35q5-9 12-6q12-17 22 0l9 6z"/>
+<path fill="#b2cfe8" stroke="none" d="M40 115V89H64V70H94V99H115V78H150V114"/>
+<path fill="#9bda80" stroke="none" d="M19 84Q46 61 54 91Q77 83 84 111Q109 86 121 97Q130 75 151 82V113H19"/>
+<path fill="white" d="M81 12h6v103h-6zM8 114h154v8H8z"/>
+<path fill="#51b9bc" d="M0 0h49Q44 51 22 76l13 52H0z"/>
+<path fill="none" stroke="#288c9d" d="M26 0Q26 41 13 70l6 52M2 78l21-4"/>
+<path fill="#b47759" d="M7 146h12v72H7zM119 146h10v62h-10z"/>
+<path fill="#ffbc68" d="M0 136h144v12H0z"/>
+<path fill="#514968" d="M56 135l-7-42h64l6 42z"/>
+<path fill="#9be4ef" d="M57 100h50l4 26H61z"/>
+<path stroke="white" d="M69 114l10-10m-6 17 15-15"/>
+<path fill="#fff" d="M25 120h18l-3 16H28z"/>
+<path fill="#5abb73" d="M34 120Q9 109 22 103Q32 103 34 115Q41 92 48 102Q51 110 34 120"/>
+<path fill="#e78751" d="M44 180h65v12H44zM49 192h7v37h-7zM95 192h7v37h-7zM44 182l-7-48h47l4 48z"/>
+<path fill="#ffc375" d="M34 133h53v31H34z"/>
+<path fill="#c38462" d="M272 139h128v65H273zM278 198h13v23h-13zM381 199h12v22h-12z"/>
+<rect x="268" y="151" width="145" height="41" rx="9" fill="#fff6df"/>
+<path fill="#89a4ef" d="M287 146h77q12 0 12 16v35H263v-30z"/>
+<path fill="#c1d9ff" d="M286 146h15l-20 21v30h-14v-32z"/>
+<path fill="white" d="M340 150q-1-26 19-23l34 4q9 2 2 23z"/>
+<path fill="#bf8058" d="M272 92h128v8H272z"/>
+<path fill="#ef705d" d="M353 61h11v31h-11z"/><path fill="#59bcbc" d="M364 55h12v37h-12z"/><path fill="#ffcb56" d="M376 64l10-3 9 28-10 3z"/>
+<circle cx="231" cy="32" r="21" fill="#ff8863"/><circle cx="231" cy="32" r="17" fill="#fff9dc"/><path d="M231 19v13l9 5" fill="none"/>
+</g>
+<ellipse cx="204" cy="239" rx="90" ry="11" fill="#99554955"/>
+<g id="actor" stroke="#281f2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></g>
+</svg><div id="talk"></div></div>
+<div class="row" id="strip"><span id="total"></span><span id="speed"></span></div>
+</section>
+<section id="eat"><div class="row"><h2>今日加餐</h2><small>点一次吃一份 · 隔天每份增速 18%</small></div>
+<div id="menu"></div><div id="list"></div></section>
+<section id="fight"><button id="tap" class="big">疯狂连点！憋住</button><div class="row"><button id="more" style="background:#ffda49">再憋一天</button><button id="weigh">去称重</button></div></section>
+<footer>纯搞笑休闲游戏，无真实交易。<br>现实中有便意请及时如厕，别模仿游戏。</footer>
+</main>
+<div id="toast" hidden></div>
+<dialog id="modal"><div id="content"></div><button id="close" class="big"></button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const names=['红心火龙果','西梅汁','冰美式','金针菇','玉米','辣条','华莱士','草莓蛋糕'];
+const svg=s=>'<svg viewBox="0 0 64 64" stroke="#422538" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+s+'</svg>';
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const cup=(c,b)=>'<path d="M36 22L45 4h10" fill="none" stroke-width="4"/><path fill="'+c+'" d="M14 16h36l-5 41H19z"/><rect x="11" y="12" width="42" height="7" rx="3" fill="white"/>'+b+'<path d="M20 24l2 17" stroke="white" opacity=".7"/>';
+const icons=[
+'<path fill="#87ca48" d="M14 43L3 25l15 4L14 8l16 12L45 3l-2 23 15-6-7 24z"/><ellipse cx="32" cy="38" rx="24" ry="20" fill="#ff467d"/><ellipse cx="32" cy="38" rx="19" ry="15" fill="#ffbfd6"/><ellipse cx="32" cy="38" rx="16" ry="13" fill="#eb165b"/>'+repeat(10,i=>'<circle cx="'+(22+i%4*6+i%2)+'" cy="'+(32+Math.floor(i/4)*6)+'" r="1.4" stroke="none"/>'),
+cup('#9555bc','<circle cx="32" cy="38" r="10" fill="#542066"/><path fill="#ace856" d="M32 30q-2-11 11-8-3 9-11 8"/>'),
+cup('#86422d',repeat(3,i=>'<rect x="'+(20+i*8)+'" y="'+(23+i%2*12)+'" width="11" height="11" rx="2" fill="#ffe2b6" transform="rotate(15 32 32)"/>')),
+repeat(6,i=>'<g transform="rotate('+(i*11-28)+' 32 54)"><rect x="29" y="'+(11+i%2*8)+'" width="6" height="'+(45-i%2*8)+'" fill="#fff9d1"/><ellipse cx="32" cy="'+(11+i%2*8)+'" rx="6" ry="5" fill="#ffe6af"/></g>'),
+'<g transform="rotate(32 32 32)"><rect x="18" y="4" width="28" height="51" rx="14" fill="#ffcc22"/><path stroke="#b96a26" fill="none" d="M27 7v41m10-41v41M20 15h24M19 24h26M19 33h26M19 42h26"/><path fill="#83cf53" d="M32 60Q9 54 10 29Q28 34 32 52Q34 35 55 23Q55 54 32 60"/></g>',
+repeat(4,i=>'<g transform="rotate('+(i*10-12)+' 32 50)"><rect x="'+(16+i*8)+'" y="'+(7+i%2*6)+'" width="9" height="44" rx="3" fill="#ed4423"/><path stroke="#ffbd47" d="M'+(20+i*8)+' 17v20"/></g>')+'<path fill="#ff9624" d="M12 37l37 4-5 18H15z"/>',
+'<rect x="8" y="39" width="48" height="15" rx="7" fill="#ffae40"/><rect x="5" y="30" width="54" height="14" rx="7" fill="#9b4026"/><path fill="#ffdf35" d="M8 29h48L37 42z"/><path fill="#8dcc44" d="M6 22h52v9l-10-2-8 5-13-4-14 5-9-5z"/><path fill="#ffb943" d="M7 25Q9 5 32 6Q55 6 57 25z"/><path stroke="white" d="M20 17h2m8-5h2m8 6h2"/>',
+'<path fill="#ffb1b6" d="M6 29l40-13 12 13v25H6z"/><path fill="#fff2cf" d="M6 39h52v8H6zM6 29l40-13 12 13-8 7-12-5-9 5-9-5-8 6z"/><path fill="#ff3d50" d="M25 14Q34 5 43 14Q47 20 34 28Q23 22 25 14"/><path stroke="green" d="M29 7l5 5 6-6"/>'
+].map(svg);
+function draw(k){
+const skin=['#e6a476','#e7a070','#ed9969','#91bfaf','#fb775d'][k],shadow=['#b76c4b','#b76645','#c06140','#507e80','#c33736'][k];
+const p=(d,c='none',line='none',w=4)=>'<path d="'+d+'" fill="'+c+'" stroke="'+line+'" stroke-width="'+w+'"/>';
+const flesh=d=>p(d,skin,'#592f2c',5),shade=d=>p(d,shadow),ink=d=>p(d,'#271b20'),detail=d=>p(d,'none','#7c4133',4);
+let a='<g transform="translate(70 1) scale(.246)"><g transform="translate(0 '+[0,3,13,21,27][k]+')">';
+a+=p('M285 1100Q218 950 178 797Q124 638 186 557Q208 519 269 489L355 435L539 452Q571 492 672 519Q761 541 784 640L875 771L767 932L817 1100Z','#22222a','#14141b',8)
++p('M166 669Q181 524 284 506L338 463L392 541L316 507Q245 508 213 566Q273 511 334 564Q236 532 166 669M351 460Q454 548 564 531Q579 524 548 486L621 542Q503 580 351 460M633 520Q724 542 760 630L694 563Z','#3a3b45')
++p('M170 657Q250 541 333 587L254 589L328 608L209 615L303 632L217 649Q325 619 382 687L335 558Q408 615 431 751L484 796L505 686L536 827L705 780L695 653L736 735L753 622L798 710L755 689L778 749L840 722L872 796L729 1062L270 1080L181 815L280 904L246 799L330 740L234 761L324 703Q234 720 170 657','#15151d')
++p('M189 599Q222 520 302 511M160 682Q157 621 184 582M221 679L289 661M695 547Q750 579 770 646','none','#525361',6);
+a+=flesh('M361 311L546 362L539 461Q588 526 551 530Q466 527 351 443L370 419Z')
++shade('M365 330L546 389L539 456L514 489L521 448L410 387L473 493L382 362L378 426L353 443L369 416Z')
++detail('M546 524L539 482M494 521L472 490');
+a+='<g transform="rotate('+[0,9,16,20,11][k]+' 440 338) translate('+[0,-7,-8,-15,0][k]+' '+[0,7,14,18,-6][k]+')">';
+a+=flesh('M317 230L360 119L532 85Q565 116 579 211L586 305L568 409Q558 431 519 428L417 392L378 349Q355 359 323 328Q285 258 330 275Z')
++shade('M350 182L543 121L553 141L531 131L375 191L387 234L369 259L383 319L350 284L348 320L383 342L422 385L518 425L415 392L376 347Q342 356 319 318L337 332L322 295L367 307Z')
++p('M548 139L574 203L580 269L566 232Z','#ffd6a1')
++p('M314 278Q257 207 270 129Q281 62 352 35Q446 -4 510 53Q557 84 562 154L542 120L362 182L375 233L358 251L374 308L347 283Z','#201f25','#18161b',6)
++p('M312 267Q255 138 321 83Q398 9 490 51Q404 30 333 101Q284 157 312 267M337 222L359 181L371 233L357 251L365 287Z','#35343b')
++p('M284 118Q309 52 401 32M293 110L320 75M324 103L350 76','none','#55515a',5)
++detail('M322 291Q335 280 355 319L334 303L344 325L358 330M380 348L405 380');
+a+='<g transform="rotate(-15 495 255)">';
+for(let i=0;i<2;i++){
+let x=i?552:447,op=[11,15,8,23,34][k],r=[10,10,9,7,6][k];
+a+='<g transform="translate('+x+' 252) scale('+(i?-.81:1)+' 1)">';
+a+=shade('M-41-12Q-7-33 34-14L38 2L-20 9Z')
++p('M-32 0Q-6 -'+op+' 29 -4Q8 '+op+' -32 0','#fff7e8','#512e29',3)
++'<ellipse cx="6" cy="-2" rx="'+r+'" ry="'+Math.min(r,op*.53)+'" fill="#302123" stroke="none"/><circle cx="10" cy="-5" r="2.6" fill="white" stroke="none"/>'
++ink('M-37 1Q-9 -'+(op+6)+' 33 -8L30 -2Q0 -'+(op-2)+' -37 1')
++ink(k>=3?'M-43 -21Q-7 -22 27 -45L34 -40Q7 -12 -43 -21':'M-44 -25Q-36 -35 -19 -32L35 '+(-19+k*4)+'L32 '+(-10+k*4)+'Z');
+if(k) a+=detail('M-19 15L8 14M30 -22L39 -11');
+a+='</g>'}
+a+=p('M352 225L400 239L405 277Q407 285 418 285L477 284Q485 283 488 273L495 236Q443 228 400 239M493 245Q503 237 517 242M516 235Q551 224 594 232L587 274Q586 281 578 281H534Q526 281 524 273Z','none','#1a171d',10)
++p('M410 243L417 272M530 242L535 266','none','#fff9de',4)
++shade('M506 257L525 302L500 307L513 298Z')+detail('M501 304L511 307M523 301L530 298');
+a+='<g transform="translate(500 329)">';
+a+=[p('M-30 9Q4 8 49 -8Q23 19 -30 9','#fff5dc','#8a4533',3)+detail('M-35 10Q1 4 48 -9L52 -14M-1 22L18 20'),
+detail('M-32 8Q-10 -3 30 1L42 6M-9 15L19 15'),
+p('M-34 5Q-15 -11 35 -4L41 12L-30 17Z','white','#76332a')+detail('M-30 9L39 3M-16 1L-14 8M22 -2L23 5'),
+detail('M-35 10L-24 3L-9 7L3 0L17 5L27 0L41 6M-14 20L13 18'),
+p('M-35 24Q-39 -10 1 -11Q41 -17 40 22Q38 44 2 38Q-33 46 -35 24','#581e30','#783029')+p('M-30 2Q-12 -13 31 -5L33 4L-27 11','#fff9eb')+p('M-22 33Q-3 16 28 30Q17 40 -22 33','#f38c85')][k];
+a+='</g></g>';
+if(k>=2)a+=repeat(k-1,i=>'<g transform="translate('+[389,561,410][i]+' '+[213,287,312][i]+')">'+p('M0 0Q-21 45 0 43Q16 42 0 0','#bef5ff','#418697',3)+p('M-4 24L-5 33','none','white',4)+'</g>');
+if(k>=3)a+=p('M408 176Q418 199 433 186M442 184Q457 178 451 163M415 216Q412 200 433 196M443 193Q466 184 467 202','none','#b2333e',6);
+a+='</g><g transform="rotate('+[0,-3,4,-5,6][k]+' 556 842) translate(0 '+[0,12,-15,-28,-52][k]+')">';
+a+=flesh('M412 778L402 744L464 729Q486 730 504 769L548 835L744 810Q823 718 862 759Q901 813 923 941Q946 1054 660 999L519 944Z')
++shade('M433 780L501 787L560 860L700 874L665 936Q781 981 918 961Q886 1041 662 996L529 939Z')
++detail('M761 799Q799 821 806 862L837 839M436 763Q485 746 498 764M443 786Q480 766 511 788M467 801Q505 789 525 817')
++flesh('M293 868Q329 804 404 765Q418 805 478 813L540 859Q590 837 652 838Q737 827 755 805Q791 812 807 860Q746 892 689 963Q623 1018 503 1039Q466 1044 434 1014Z')
++shade('M296 864Q376 954 481 1012Q510 1025 622 974L735 913L681 970Q610 1020 493 1039Q456 1037 432 1008Z M401 769L482 812L548 858L474 832L419 807Z M466 921L556 906L503 942Z')
++p('M530 869Q590 842 657 840L592 857Z M803 867L848 852L821 868Z M305 856L343 810L382 785Z','#ffca94')
++flesh('M444 730Q472 721 486 745L524 797L548 843L510 833Q469 840 463 815Q423 821 422 795Q397 791 406 766Q387 748 407 740Z')
++detail('M405 766Q469 737 491 761M422 795Q471 768 506 786M463 815Q492 800 520 809M510 833L526 834')
++p('M402 748L440 738L416 751M410 773L447 764L423 776','#ffcc99');
+$('actor').innerHTML=a+'</g></g></g>';
+$('actor').style.animation=k>=3?'shake '+(k===3?'.09':'.045')+'s infinite alternate':'';
+$('talk').textContent=['这把稳了','有点烦啊…','谁占着厕所？','我还能忍！','开门啊！！'][k];
+$('mood').textContent=['从容','烦躁','咬牙','发青','崩溃'][k]
+}
+const forms=['经典旋风','草莓塔','八宝粥','黄金巨蟒','熔岩火山','金色巨物'];
+function prize(n){
+let c=['#bd7545','#ff6985','#955678','#ffbf28','#b34b36','#ffd729'][n];
+let s='<ellipse cx="32" cy="54" rx="30" ry="6" fill="#eed2a4"/>';
+if(n===2)s+='<path fill="#85d6f5" d="M4 31H60Q56 58 32 58T4 31"/><ellipse cx="32" cy="31" rx="28" ry="10" fill="#96506a"/>'+repeat(8,i=>'<circle fill="'+(i%2?'#ffc563':'#ffe8dc')+'" cx="'+(12+5*i)+'" cy="'+(28+i%3*3)+'" r="3"/>');
+else if(n===4)s+='<path fill="#994337" d="M4 54L23 20H41L60 54Z"/><path fill="#ff811f" d="M14 36L23 18L16 4L31 13L47 4L41 19L52 40L37 29L32 46L26 28Z"/>';
+else s+='<path fill="'+c+'" d="M13 55Q-4 50 11 37Q5 26 22 24Q17 19 27 16Q35 12 29 5Q48 9 45 24Q59 26 52 37Q69 53 50 55Z"/><path fill="none" d="M11 37Q34 42 49 35M22 24Q34 27 45 24"/><circle cx="24" cy="32" r="2"/><circle cx="40" cy="32" r="2"/>'+['','<path fill="red" d="M19 9Q30-1 37 10L29 20Z"/>','','<path stroke="red" d="M33 36v7l-4 4m4-4 4 4"/>','','<path fill="gold" d="M16 18L11 4L24 10L32 2L39 10L51 4L47 18Z"/>'][n];
+return svg(s)}
+const jokes=['你把体脂秤搬进厕所，室友以为你要办个人巡演。','宿管查寝时数了两遍，坚称屋里多了一个人。','室友刚问八宝粥谁点的，群聊就被禁言了。','黄金巨蟒一登场，宿管连夜翻开了动物图鉴。','隔壁寝室发来贺电，要求你立刻开窗。','论坛版主给作品加精，保洁阿姨申请撤回。','你一扶墙，整栋宿舍的声控灯全亮了。','体脂秤沉默三秒，问你是否切换到行李模式。','室友说你有冠军相，随后把床搬到了走廊。','楼下以为有人装修，上楼一看你在冲榜。','刚发完参赛照，手机相册自动归类为自然奇观。','室友掏出生日蜡烛，被你一个眼神劝退。','评委一致给出满分，理由是想早点下班。','你的作品刚上热榜，马桶就把你拉黑了。','校报来采访，你只留下一句：纸呢？'];
+let audio,on=true,timer;
+function tone(f,d=.09){
+if(!on)return;
+try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*1.6,t+d);g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audio.destination);o.start();o.stop(t+d)}catch{}}
+function toast(s){clearTimeout(timer);$('toast').textContent=s;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2100)}
+let record={seen:[],weight:0,days:0},key='宿舍拉屎论坛_v1',saved=true;
+try{Object.assign(record,JSON.parse(localStorage.getItem(key)))}catch{saved=false}
+let food,today,total,days,v,phase,last,stage;
+let base,started;
+const rate=()=>3*(1+.18*base+.35*Math.max(0,days-1));
+const tomorrow=()=>3*(1+.18*total+.35*days);
+function hud(){
+$('day').textContent='第 '+(days+1)+' 天';
+$('total').textContent='累计 '+total+' 份 · 已憋 '+days+' 天';
+$('speed').textContent='每秒 +'+rate().toFixed(2)+' ｜ 明天 +'+tomorrow().toFixed(2);
+$('value').textContent=Math.floor(v);
+$('fill').style.width=v+'%';
+let k=Math.min(4,Math.floor(v/20));
+if(stage!==k){stage=k;draw(k)}
+}
+function meal(){
+phase='fight';base=total;today=names.map(()=>0);last=performance.now();update()}
+function reset(){
+document.querySelectorAll('#room .fx').forEach(el=>el.remove());
+$('actor').getAnimations().forEach(animation=>animation.cancel());
+started=false;days=v=total=0;food=names.map(()=>0);stage=-1;meal()}
+function update(){
+$('list').textContent='今日已吃：'+(names.map((n,i)=>today[i]?n+'×'+today[i]:'').filter(Boolean).join('、')||'还没吃，点上方食物加餐');
+document.querySelectorAll('#menu i').forEach((el,i)=>el.textContent=today[i]?'×'+today[i]:'');hud()}
+$('menu').innerHTML=names.map((n,i)=>'<button>'+icons[i]+n+'<i></i></button>').join('');
+Array.from($('menu').children).forEach((b,i)=>b.onclick=()=>{
+if(!advance(true))return;
+food[i]++;today[i]++;total++;tone(350+i*47);update();
+b.animate([{scale:'.9'},{scale:'1'}],150);
+if(total%7===0)toast(['室友默默打开了窗。','食堂阿姨记住你了。','你的胃申请扩建。'][Math.floor(Math.random()*3)])});
+$('sound').onclick=()=>{on=!on;$('sound').textContent=on?'有声':'静音';tone(600)};
+function advance(start=false){
+if(!started){if(!start)return false;started=true;last=performance.now()}
+if(phase!=='fight'||$('modal').open||document.hidden)return false;
+let t=performance.now();v=Math.min(100,v+rate()*(t-last)/1000);last=t;hud();
+if(v>=100){finish(true);return false}return true}
+document.addEventListener('visibilitychange',()=>last=performance.now());
+setInterval(()=>{if(started)advance()},33);
+function tap(){
+if(!advance(true))return;
+let delta=Math.min(v,5);v-=delta;hud();tone(170+v*3);navigator.vibrate?.(12);
+$('actor').animate([{translate:'-3px 1px'},{translate:'3px -2px'},{translate:'0 0'}],110);
+for(let i=0;i<4;i++){
+let e=document.createElement('b');e.className='fx';e.textContent=i?'💧':delta<.05?'稳住！':'−'+Number(delta.toFixed(1));
+e.style.cssText='left:'+(i?45+Math.random()*15:60)+'%;top:'+(i?30:53)+'%;--x:'+(Math.random()*180-90)+'px;font-size:'+(i?15:26)+'px';
+$('room').append(e);setTimeout(()=>e.remove(),620)}}
+$('tap').onclick=$('room').onclick=tap;
+$('more').onclick=()=>{if(advance(true)){days++;tone(410);meal()}};
+$('weigh').onclick=()=>{if(advance(true))finish(false)};
+function show(html,label){$('toast').hidden=true;$('content').innerHTML=html;$('close').textContent=label;$('modal').showModal()}
+function choose(){
+if(days>=5||total>=25||Math.random()<Math.max(0,total-2)*.012)return 5;
+if(food[6]&&food[5])return 4;
+if(food[4]&&food[3])return 3;
+if(food[1]&&food[2])return 2;
+return food[0]||food[7]?1:0}
+function finish(crash){
+phase='result';let n=choose(),w=Math.round((160+total*86+days*95)*(n===5?1.5:1)*(crash?.8:1));
+record.weight=Math.max(w,record.weight);record.days=Math.max(days,record.days);
+if(!record.seen.includes(n))record.seen.push(n);
+try{localStorage.setItem(key,JSON.stringify(record));saved=true}catch{saved=false}
+tone(crash?65:520,.36);
+let j=Math.random()<.5?([1,11,2,3,9,7][n]):Math.floor(Math.random()*jokes.length);
+show('<div id="result"><h2>'+(crash?'满格翻车！重量打八折':'称重成功！')+'</h2>'+prize(n)+'<strong>'+forms[n]+'</strong><h2>'+w+' 克 · '+(w/500).toFixed(2)+' 斤</h2>论坛模拟排名 · 第 '+Math.max(1,Math.round(900000/(w*w)*200))+' 名<p>已憋 '+days+' 天　累计 '+total+' 份</p><p>'+jokes[j]+'</p></div>','再来一局')}
+$('book').onclick=()=>{
+if(started&&phase==='fight'&&!advance())return;
+tone(460);
+show('<h2>形态图鉴　'+record.seen.length+' / 6</h2>最高重量 '+record.weight+' 克　最长 '+record.days+' 天<div id="collection">'+forms.map((n,i)=>'<div>'+(record.seen.includes(i)?prize(i)+n:'<div style="font-size:40px">？</div>未解锁')+'</div>').join('')+'</div><p>配方提示</p><small>华莱士＋辣条 ＞ 玉米＋金针菇 ＞ 西梅汁＋冰美式 ＞ 火龙果或蛋糕 ＞ 普通组合<br>从第 3 份起，每份增加 1.2 个百分点的金色概率。憋满 5 天或吃满 25 份必出金色。<br>每多憋一天，每秒再增加 1.05 点。翻车重量打八折。</small><p>'+(saved?'记录保存在本机浏览器':'本机存储不可用，记录仅本次有效')+'</p>','返回游戏')};
+$('modal').oncancel=e=>e.preventDefault();
+$('close').onclick=()=>{$('modal').close();if(phase==='result')reset();last=performance.now();tone(320)};
+reset();
+function fit(){
+const el=$('room').firstElementChild,w=el.clientWidth;
+const h=Math.max(155,Math.min(w*257/400,innerHeight-($('weigh').getBoundingClientRect().bottom-el.clientHeight)-14));
+el.style.height=h+'px';
+const scale=Math.min(1,h*400/(257*w));
+$('actor').style.transform='translate(200px,128.5px) scale('+scale+') translate(-200px,-128.5px)';
+}
+addEventListener('resize',fit);fit();
+</script>
+</html>
