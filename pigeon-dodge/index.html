@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>毕业典礼：天降奶油涂鸦</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}
+body{margin:0;background:radial-gradient(#344372 1.5px,transparent 2px) 0 0/17px 17px,#20294c;height:100vh;height:100dvh;display:grid;place-items:center;font-family:"Microsoft YaHei",sans-serif;overflow:hidden}
+main{position:relative;width:min(100vw,55.263vh);width:min(100vw,55.263dvh);aspect-ratio:420/760;container-type:inline-size;overflow:hidden;background:#80e5ff;box-shadow:0 0 0 5px #111832,0 18px 70px #10132c}
+canvas{width:100%;height:100%;display:block}
+button{position:absolute;color:#192043;font:900 6cqw "Microsoft YaHei",sans-serif;background:#ffdf39;border:.85cqw solid;border-radius:4cqw;box-shadow:0 1.3cqw #192043,inset 0 1cqw #fff7;cursor:pointer}
+button:active{translate:0 1cqw;box-shadow:0 .3cqw #192043}
+#go{bottom:12%;left:12%;width:76%;height:8.6%;transform:rotate(-2deg)}
+#sound,#pause{top:1.6%;width:12%;height:6.5%;border-radius:50%;font-size:5cqw;background:white;right:3%}
+#pause{right:17%}
+footer{position:absolute;bottom:0;color:white;text-align:center;width:100%;background:#192043;font-size:2.9cqw;line-height:6cqw}
+</style>
+<main><canvas width="840" height="1520"></canvas>
+<button id="sound" aria-label="切换音效">♫</button><button hidden id="pause" aria-label="暂停">Ⅱ</button>
+<button id="go">开始躲避　▶</button>
+<footer>纯搞笑整活游戏，无充值无真实交易。</footer></main>
+<script>
+'use strict'
+const $=s=>document.querySelector(s),cv=$('canvas'),c=cv.getContext('2d'),go=$('#go'),sound=$('#sound'),pause=$('#pause'),
+ink='#192043',gold='#ffdf39',pink='#ff4868',white='#fffdf4',pi=Math.PI,R=Math.random,S=Math.sin,C=Math.cos
+c.scale(2,2)
+c.lineJoin=c.lineCap='round'
+function paint(f,b,w){if(f){c.fillStyle=f;c.fill()}if(b){c.strokeStyle=b;c.lineWidth=w;c.stroke()}}
+function box(x,y,w,h,f,b=null,l=3,r=0){c.beginPath();c.roundRect(x,y,w,h,r);paint(f,b,l)}
+function oval(x,y,a,b,f,d=null,w=3,t=0){c.beginPath();c.ellipse(x,y,a,b,t,0,pi*2);paint(f,d,w)}
+function poly(p,f,b=ink,w=3){c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);if(f)c.closePath();paint(f,b,w)}
+function at(x,y,k,t,fn){c.save();c.translate(x,y);c.rotate(t);c.scale(k,k);fn();c.restore()}
+function txt(s,x,y,n,f=ink,b=null,w=4){c.font='1000 '+n+'px "Microsoft YaHei",sans-serif';c.textAlign='center';c.textBaseline='middle';if(b){c.strokeStyle=b;c.lineWidth=w;c.strokeText(s,x,y)}c.fillStyle=f;c.fillText(s,x,y)}
+function star(x,y,k,f=gold){at(x,y,k,.2,()=>poly([0,-16,4,-4,14,0,4,4,0,16,-4,4,-14,0,-4,-4],f))}
+function bird(x,y,k,t,hero=false,dir=1){
+at(x,y,k,.06*S(t),()=>{
+c.scale(dir,1)
+poly([-35,2,-68,-8,-62,13,-68,21,-32,20],'#929bcb')
+for(let i of [-1,1])poly([i*10,23,i*16,36,i*24,35],null,'#e66b32',5)
+oval(-5,5,44,27,'#b5c6ed',ink,3)
+oval(4,10,31,20,white)
+oval(21,-9,25,19,'#45c4b2',ink)
+oval(22,-25,25,24,'#e3edff',ink)
+poly([39,-27,59,-20,39,-16],'#ff962a')
+oval(29,-27,9,10,white,ink,2)
+oval(33,-27,4,5,ink)
+poly([16,-36,36,-32],null)
+oval(15,-16,6,3,'#ff919f')
+at(-14,5,1,.65+.62*S(t*7),()=>{
+oval(-20,0,31,14,'#849aca',ink)
+for(let j=0;j<3;j++)oval(-27+j*4,-8+j*7,22-j*3,5,'#d1dcff',ink,1.6)
+})
+if(hero){poly([-2,-45,-11,-67,7,-58,11,-75,23,-59,37,-69,32,-47],gold);oval(14,-54,4,4,pink,ink,1.5)}
+})}
+function student(x,y,k,player=false){
+at(x,y,k,0,()=>{
+let step=player&&moving?S(time*22)*4:0
+for(let i of [-1,1]){
+oval(i*8,24+i*step,7,5,ink)
+oval(i*(16+step/2),8,6,8,'#ffba85',ink,2)}
+poly([-13,0,13,0,18,21,-18,21],player?'#375bd9':'#38466e')
+poly([-13,0,0,16,13,0],player?gold:'#8dc5ed')
+oval(0,-9,17,16,'#ffc396',ink)
+for(let i of [-1,1])oval(i*7,-9,2,3,ink)
+oval(0,-3,3,3,ink)
+box(-16,-25,32,10,ink)
+poly([-25,-25,0,-34,25,-25,0,-18],'#303961')
+poly([0,-26,19,-23,20,-10],null,gold,2)
+if(player&&dirt)oval(-6,-24,3+dirt*2,4,white)
+})}
+let mode='intro',time=0,elapsed,x,target,moving,dirt,dodged,shield,hat,immune,shake,next,itemAt,flock,drops,marks,notes,keys={},pointer=null,best=0,record=0,ac,muted=false
+try{[best,record]=JSON.parse(localStorage.getItem('嘉豪毕业照1'))||[0,0]}catch{}
+function beep(hz,end,d=.15,type='sine'){
+if(!ac||muted)return
+let o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime
+o.type=type;o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(end,a+d)
+g.gain.value=.075;g.gain.exponentialRampToValueAtTime(.0001,a+d)
+o.connect(g).connect(ac.destination);o.start();o.stop(a+d)}
+function unlock(){try{ac??=new AudioContext();ac.resume()}catch{}}
+sound.onclick=()=>{unlock();muted=!muted;sound.textContent=muted?'×':'♫';beep(500,900)}
+function reset(){
+elapsed=dirt=dodged=immune=shake=shield=0;x=target=210;moving=hat=false;next=.8;itemAt=5
+flock=Array.from({length:6},(_,i)=>({x:i*88-15,y:150+i%3*28,v:(i%2?-1:1)*(48+i*8)}))
+drops=[];marks=[];notes=[];keys={};pointer=null}
+reset()
+function play(){unlock();if(mode!=='pause')reset();mode='play';go.hidden=true;pause.hidden=false;beep(420,990)}
+go.onclick=play
+function stop(){if(mode!=='play')return;mode='pause';pause.hidden=true;go.hidden=false;go.textContent='继续典礼　▶';keys={};pointer=null;target=x}
+pause.onclick=stop
+window.onblur=stop
+document.onvisibilitychange=()=>{if(document.hidden)stop()}
+window.onkeydown=e=>{
+if(e.key.startsWith('Arrow'))e.preventDefault()
+keys[e.key]=true
+if(e.key==='Escape'&&!e.repeat)mode==='pause'?play():stop()}
+window.onkeyup=e=>keys[e.key]=false
+function drag(e){if(pointer===e.pointerId){let r=cv.getBoundingClientRect();target=(e.clientX-r.left)*420/r.width}}
+cv.onpointerdown=e=>{if(mode==='play'){pointer=e.pointerId;cv.setPointerCapture(pointer);drag(e)}}
+cv.onpointermove=drag
+cv.onlostpointercapture=()=>pointer=null
+function finish(win){
+mode=win?'win':'lose';best=Math.max(best,+elapsed.toFixed(2));record=Math.max(record,dodged)
+try{localStorage.setItem('嘉豪毕业照1',JSON.stringify([best,record]))}catch{}
+go.hidden=false;pause.hidden=true;go.textContent='再来一局　↻';beep(win?430:280,win?1400:50,.7,'triangle')}
+function note(s){notes.push({s,x:Math.max(109,Math.min(311,x)),life:1.15})}
+function land(d){
+let dist=Math.abs(d.x-x)
+if(d.kind){
+if(dist<38){if(d.kind===1)shield=5;if(d.kind===2)hat=true;if(d.kind===3)dirt=0
+note(['','雨伞无敌五秒','学士帽护体','污渍清零！'][d.kind]);beep(610,1500,.3)}
+return}
+marks.push({x:d.x,r:d.r,t:0,y:642+R()*9})
+if(dist>d.r+10){dodged++;beep(150,60,.09);return}
+if(shield>0||immune>0)return
+immune=1.1
+if(hat){hat=false;note('学士帽挡住了！');beep(310,600);return}
+dirt++;shake=.32;beep(230,45,.36,'sawtooth');navigator.vibrate?.(45)
+note(['奶油命中！','学位服已报废','三千师生正在感受涂鸦'][Math.floor(R()*3)])
+if(dirt>=5)finish(false)}
+function toss(b,kind=0){
+drops.push({x:b.x,start:b.y+15,y:b.y+15,age:0,duration:kind?2.1:elapsed<10?1.65:elapsed<50?1.45-elapsed*.009:1.02,wind:!kind&&elapsed>=10?22*S(elapsed*2):0,r:elapsed<10?14:19+R()*13,kind})}
+function update(dt){
+elapsed=Math.min(60,elapsed+dt)
+if(elapsed>=60)return finish(true)
+let axis=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft)
+if(axis)target=x+axis*330*dt
+target=Math.min(399,Math.max(21,target))
+moving=Math.abs(target-x)>.3;x+=Math.sign(target-x)*Math.min(Math.abs(target-x),dt*950)
+shield=Math.max(0,shield-dt);immune-=dt;shake-=dt
+for(let b of flock){b.x+=b.v*dt;if(b.x>470)b.x=-50;if(b.x< -50)b.x=470}
+let visible=flock.filter(b=>b.x>=10&&b.x<=410)
+if(elapsed>=next&&visible.length){
+let list=visible.slice()
+for(let i=0;i<(elapsed>=50?3:elapsed>=10&&R()<.36?2:1)&&list.length;i++)toss(list.splice(Math.floor(R()*list.length),1)[0])
+next=elapsed+(elapsed<10?1.12:elapsed<50?.71-.007*elapsed:.44)}
+if(elapsed>=itemAt&&visible.length){toss(visible[Math.floor(R()*visible.length)],1+Math.floor((itemAt-5)/7)%3);itemAt+=7}
+marks=marks.filter(m=>(m.t+=dt)<2)
+notes=notes.filter(n=>(n.life-=dt)>0)
+for(let i=drops.length-1;i>=0;i--){
+let d=drops[i],p=(d.age+=dt)/d.duration
+d.y=d.start+(626-d.start)*(.42*p+.58*p*p)
+if(p>=1){drops.splice(i,1);land(d);if(mode!=='play')return}}
+}
+function scene(){
+let g=c.createLinearGradient(0,0,0,540);g.addColorStop(0,'#40bfff');g.addColorStop(1,'#fffbd5');box(0,0,420,760,g)
+for(let j=0;j<5;j++){let a=(j*157+time*7)%620-100,y=210+j*61
+for(let i=-2;i<=2;i++)oval(a+30*i,y,39,43-11*Math.abs(i),white)}
+for(let i=0;i<3;i++){
+let a=-54+i*191,y=i===1?369:405
+box(a,y,146,125,'#ffad75',ink)
+box(a-5,y-7,156,12,white,ink)
+for(let j=0;j<6;j++)for(let h=0;h<3;h++)box(a+8+j*23,y+14+h*33,14,21,'#429bc1',ink,2)
+if(i===1){poly([a-10,y-8,210,y-59,a+156,y-8],'#fa6453');oval(210,y-26,15,15,white,ink);poly([210,y-35,210,y-26,217,y-24],null)}
+}
+for(let i=0;i<16;i++)oval(i*30,502,29,27+15*S(i),'#5bd691',ink)
+box(0,515,420,245,'#ff996a',ink)
+for(let i=0;i<4;i++)box(0,552+i*56,420,4,'#ffdec0')
+box(60,428,300,41,pink,ink,3,6);txt('★　祝 同 学 们 毕 业 快 乐　★',210,449,17,white)
+for(let j=0;j<3;j++)for(let i=0;i<15;i++)student(i*32-(j%2)*16,495+j*27+2*S(time*3+i),.64+j*.08)
+for(let i=0;i<11;i++)student(42*i,722+4*S(time*3+i),.99)
+}
+function poster(){
+box(0,0,420,480,'#51d7ff')
+for(let i=0;i<21;i++)at(210,320,1,i*pi*2/21+.025*time,()=>poly([0,0,-43,-470,43,-470],'#91eeff',null))
+for(let j=0;j<37;j++)for(let i=0;i<34;i++)oval(i*13+j%2*6,j*13,1.6,1.6,'#1574ad32')
+for(let x of [0,420])for(let i=0;i<4;i++)oval(x+(x?-1:1)*i*42,420+i*23,60,73,white)
+for(let i=0;i<26;i++)at((i*163)%420,(i*97+time*27)%465,1,i+time,()=>box(-4,-8,8,16,[pink,gold,'#7854ff'][i%3],ink,1))
+at(202,52,1,-.045,()=>{
+box(-133,-18,266,36,ink,null,0,15);txt('嘉豪的肉鸽冒充和平鸽大翻车',0,1,16,white)})
+at(210,148,1,-.072,()=>{
+function title(s,y,n,f){txt(s,0,y+6,n,ink,ink,15);txt(s,0,y,n,f,ink,12);txt(s,0,y,n,f,f,2)}
+title('毕业典礼',-38,51,white)
+title('天降奶油',27,75,gold)
+title('涂 鸦',95,68,pink)
+})
+star(50,110,1.2);star(355,88,1.1);star(335,241,1.3,white)
+bird(62,298+7*S(time*3),.64,time,true)
+bird(365,308+9*S(time*3),.6,time,false,-1)
+bird(212,366+6*S(time*3),1.77,time,true)
+at(79,389,1,-.14,()=>{box(-57,-22,114,44,white,ink,3,19);txt('咕？咕！',0,1,21)})
+star(347,391,.95);star(127,326,.65,white)
+at(209,531,1,.018,()=>{
+box(-184,-78,372,175,ink,ink,3,17);box(-188,-84,374,175,white,ink,4,17)
+box(-161,-100,121,34,pink,ink,3,7);txt('事 发 经 过',-101,-83,18,white)
+txt('嘉豪租来肉鸽冒充皇室和平鸽，',0,-43,21)
+txt('大学毕业典礼前误喂泻药。',0,-13,21)
+box(-155,9,310,2,'#19204342')
+txt('左右滑动或按方向键，撑过六十秒！',0,33,17,'#2955bc')
+txt('接住道具自救，沾满五格就社死',0,61,16)
+})
+txt('最长存活 '+best+' 秒　｜　最多躲弹 '+record+' 次',210,715,15,white,ink,5)
+}
+function power(k,x,y){
+at(x,y,1,0,()=>{
+oval(0,0,21,21,'#60ffca',ink)
+if(k===1){poly([0,-12,0,12,6,12,6,9],null);c.beginPath();c.arc(0,0,14,pi,2*pi);c.closePath();paint(pink,ink,2)}
+if(k===2){box(-9,-3,18,12,ink);poly([-16,-4,0,-12,16,-4,0,3],'#5963bd');poly([0,-5,12,-3,12,10],null,gold,2)}
+if(k===3){box(-7,-6,14,20,white,ink,2,3);box(-4,-13,14,6,'#579fff',ink,2);txt('+',0,5,16,pink)}
+})}
+function game(){
+for(let m of marks){
+c.save();c.globalAlpha=Math.min(1,2-m.t)
+at(m.x,m.y,Math.min(1,.12+m.t*6),0,()=>{
+oval(0,0,m.r,9,gold,ink,2)
+for(let i=0;i<10;i++)oval(C(i*2.5)*m.r*.86,S(i*2.5)*10,7,4,white)
+oval(0,-3,m.r*.8,7,white)
+});c.restore()}
+for(let b of flock)bird(b.x,b.y,.55,time+b.y,false,Math.sign(b.v))
+for(let d of drops){
+let p=d.age/d.duration,a=d.x+d.wind*S(p*2*pi)
+if(d.kind){power(d.kind,a,d.y);txt(['','雨伞','学士帽','洗净喷雾'][d.kind],a,d.y-32,14,ink,white);continue}
+oval(d.x,644,d.r,7,'#ff284958',pink,2)
+if(p>.65)txt('!',d.x,626,22,pink,white)
+at(a,d.y,1,.2*S(time*8),()=>{
+poly([-10,-4,0,-55,10,-4],'#fff9adad',null)
+oval(0,0,11,12,gold,ink,2)
+oval(0,-6,8,10,white);oval(0,-13,4,7,white)
+})}
+oval(x,650,24,6,'#19204366')
+if(immune<=0||S(time*36)>0)student(x,615,1.26,true)
+if(shield>0){oval(x,611,34,48,'#64ffdd66',white);power(1,x,553)}
+else if(hat)power(2,x,553)
+else txt('▼',x,557,21,gold,ink)
+for(let n of notes)txt(n.s,n.x,466+n.life*72,19,pink,white,5)
+box(8,10,292,54,ink,null,0,14)
+txt(Math.ceil(60-elapsed)+'秒',48,38,24,gold)
+txt('狼狈值',116,25,14,white)
+for(let i=0;i<5;i++)box(88+i*19,39,16,13,i<dirt?pink:'#616c91',null,0,4)
+txt('躲开 '+dodged,241,38,18,white)
+txt('皇室和平鸽（其实是租来的肉鸽，还误喂了泻药）',210,88,15,ink,white)
+let phase=elapsed<10?'和平鸽优雅登场':elapsed<50?'泻药集体爆发 · 旋转风':'五分钟奶油涂鸦 · 全屏轰炸'
+txt(phase,210,116,19,elapsed<10?ink:pink,white)
+if(elapsed>=10&&elapsed<12||elapsed>=50&&elapsed<52)at(210,322,1,-.09,()=>{box(-215,-29,430,58,ink);txt(phase+'！',0,0,26,gold)})
+txt(shield>0?'雨伞无敌 '+Math.ceil(shield)+' 秒':hat?'学士帽可挡一次':'雨伞无敌　学士帽挡一次　喷雾洗净',210,680,16,white,ink)
+}
+function result(){
+box(0,0,420,760,'#12193499')
+let win=mode==='win',paused=mode==='pause'
+box(24,217,372,326,white,ink,5,22)
+bird(210,212,1.28,time,true)
+txt(paused?'典礼暂停':win?'毕业照保住了！':'当场社死',210,300,36,win?gold:pink,ink,6)
+let lines=paused?['左右滑动或按方向键躲避','接住绿色道具，避开红圈']:win?['你成功保住了毕业照，','但天空留下了传说']:['三千师生当场感受了五分钟','奶油涂鸦，嘉豪已被保安带走']
+lines.forEach((s,i)=>txt(s,210,357+i*31,21))
+txt('存活 '+Number(elapsed.toFixed(2))+' 秒　躲弹 '+dodged+' 次',210,450,23,'#2553c6')
+txt('纪录　'+best+' 秒　／　'+record+' 次',210,500,17)
+}
+let last=performance.now()
+function frame(now){
+let dt=Math.min(.08,(now-last)/1000);last=now;time+=dt
+if(mode==='play')while(dt>0&&mode==='play'){let step=Math.min(dt,1/90);update(step);dt-=step}
+c.save()
+if(shake>0&&mode==='play')c.translate(12*shake*S(time*140),10*shake*C(time*116))
+scene()
+if(mode==='intro')poster()
+else{game();if(mode!=='play')result()}
+c.restore();requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script>
+</html>
